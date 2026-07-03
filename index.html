@@ -512,6 +512,58 @@
     pointer-events:none;
   }
 
+  /* ===== CONTACT FORM ===== */
+  .cta-form{
+    position:relative;
+    max-width:520px;
+    margin:0 auto;
+    text-align:left;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  .cta-form .field-full{ grid-column:1 / -1; }
+  .cta-form label{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:rgba(244,241,233,0.5);
+    margin-bottom:7px;
+  }
+  .cta-form input,
+  .cta-form textarea{
+    width:100%;
+    background:rgba(255,255,255,0.05);
+    border:1px solid var(--line-on-navy);
+    border-radius:10px;
+    padding:12px 14px;
+    color:var(--cream-text);
+    font-family:'Inter', sans-serif;
+    font-size:14.5px;
+    transition:border-color .18s ease, background .18s ease;
+  }
+  .cta-form input::placeholder,
+  .cta-form textarea::placeholder{ color:rgba(244,241,233,0.32); }
+  .cta-form input:focus,
+  .cta-form textarea:focus{
+    outline:none;
+    border-color:var(--marigold);
+    background:rgba(255,255,255,0.08);
+  }
+  .cta-form textarea{ resize:vertical; min-height:80px; }
+  .cta-form .field-full.submit-row{
+    display:flex; align-items:center; gap:16px; margin-top:6px;
+  }
+  .form-status{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--teal);
+  }
+  .form-status.error{ color:#e2685f; }
+
+
   /* ===== FOOTER ===== */
   footer{
     padding:56px 0 40px;
@@ -765,8 +817,37 @@
         <span class="eyebrow on-navy">START HERE</span>
         <h2>Get found before you get asked.</h2>
         <p>One 35-page GEO & SEO audit, built specifically for your catalogue. No contract, delivered in 3 weeks — what most agencies stretch across six months.</p>
-        <a href="#" class="btn btn-on-navy">Book a GEO Audit</a>
+
+        <form class="cta-form" id="leadForm" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+          <div class="field-full">
+            <label for="f-name">Name</label>
+            <input id="f-name" type="text" name="name" placeholder="Your name" required>
+          </div>
+          <div>
+            <label for="f-email">Email</label>
+            <input id="f-email" type="email" name="email" placeholder="you@brand.com" required>
+          </div>
+          <div>
+            <label for="f-phone">Phone</label>
+            <input id="f-phone" type="tel" name="phone" placeholder="+91 98765 43210">
+          </div>
+          <div class="field-full">
+            <label for="f-store">Store URL</label>
+            <input id="f-store" type="text" name="store_url" placeholder="yourbrand.com">
+          </div>
+          <div class="field-full">
+            <label for="f-message">What are you hoping to fix?</label>
+            <textarea id="f-message" name="message" placeholder="e.g. we rank fine but AI answers never mention us"></textarea>
+          </div>
+          <!-- honeypot spam trap, kept hidden from real visitors -->
+          <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+          <div class="field-full submit-row">
+            <button type="submit" class="btn btn-on-navy">Book a GEO Audit</button>
+            <span class="form-status" id="formStatus"></span>
+          </div>
+        </form>
       </div>
+    
     </div>
   </section>
 </main>
@@ -880,6 +961,39 @@
     });
   },{threshold:0.3});
   if(answerCard) heroIo.observe(answerCard);
+
+  // Lead form submission (Formspree — replace YOUR_FORM_ID in the form action above)
+  const leadForm = document.getElementById('leadForm');
+  const formStatus = document.getElementById('formStatus');
+  if(leadForm){
+    leadForm.addEventListener('submit', async function(e){
+      e.preventDefault();
+      formStatus.textContent = 'Sending…';
+      formStatus.classList.remove('error');
+      const submitBtn = leadForm.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+
+      try{
+        const res = await fetch(leadForm.action, {
+          method: 'POST',
+          body: new FormData(leadForm),
+          headers: { 'Accept': 'application/json' }
+        });
+        if(res.ok){
+          formStatus.textContent = 'Thanks — we\'ll be in touch within 1 business day.';
+          leadForm.reset();
+        } else {
+          formStatus.textContent = 'Something went wrong. Please email us directly.';
+          formStatus.classList.add('error');
+        }
+      } catch(err){
+        formStatus.textContent = 'Network error. Please try again.';
+        formStatus.classList.add('error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
 </script>
 
 </body>
