@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Citely — Get Cited by AI. Not Just Ranked.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ffffff;
+    --paper-soft:#F6F7F8;
+    --ink:#10141B;
+    --ink-70: rgba(16,20,27,0.7);
+    --ink-50: rgba(16,20,27,0.5);
+    --navy:#0F1B2B;
+    --navy-soft:#16263B;
+    --line: rgba(16,20,27,0.12);
+    --line-on-navy: rgba(255,255,255,0.14);
+    --marigold:#F5A524;
+    --marigold-dim:#F5A524;
+    --teal:#17B890;
+    --cream-text:#F4F1E9;
+    --radius: 14px;
+    --max: 1180px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  h1,h2,h3{
+    font-family:'Newsreader', serif;
+    font-weight:500;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .mono{
+    font-family:'IBM Plex Mono', monospace;
+  }
+  p{margin:0;}
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  button{font-family:inherit; cursor:pointer;}
+  .wrap{
+    max-width:var(--max);
+    margin:0 auto;
+    padding:0 32px;
+  }
+  @media (max-width:640px){ .wrap{padding:0 20px;} }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-50);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:6px;height:6px;
+    background:var(--marigold);
+    display:inline-block;
+    border-radius:1px;
+  }
+  .eyebrow.on-navy{ color:rgba(244,241,233,0.6); }
+
+  /* ===== NAV ===== */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(255,255,255,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:76px;
+  }
+  .logo{
+    font-family:'Newsreader', serif;
+    font-size:22px;
+    font-weight:600;
+    display:flex; align-items:center; gap:9px;
+  }
+  .logo .dot{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--marigold);
+    display:inline-block;
+  }
+  .nav-links{
+    display:flex; gap:36px; align-items:center;
+    font-size:14.5px; font-weight:500;
+  }
+  .nav-links a{ color:var(--ink-70); transition:color .2s; }
+  .nav-links a:hover{ color:var(--ink); }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 22px;
+    border-radius:100px;
+    font-size:14px; font-weight:600;
+    border:1px solid transparent;
+    transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .btn-primary{
+    background:var(--ink); color:var(--paper);
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 10px 24px rgba(16,20,27,0.22); }
+  .btn-primary:focus-visible, .btn-ghost:focus-visible, a:focus-visible{
+    outline:2px solid var(--marigold); outline-offset:3px;
+  }
+  .btn-ghost{
+    border-color:var(--line);
+    color:var(--ink);
+    background:transparent;
+  }
+  .btn-ghost:hover{ background:var(--paper-soft); }
+  .btn-on-navy{
+    background:var(--marigold); color:var(--navy);
+  }
+  .btn-on-navy:hover{ transform:translateY(-2px); box-shadow:0 10px 24px rgba(245,165,36,0.25);}
+  .nav-cta{ display:flex; align-items:center; gap:18px; }
+  .nav-links-desktop{ display:flex; }
+  @media (max-width:860px){
+    .nav-links-desktop{ display:none; }
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    padding:88px 0 96px;
+    overflow:hidden;
+    position:relative;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:64px;
+    align-items:center;
+  }
+  @media (max-width:940px){
+    .hero-grid{ grid-template-columns:1fr; gap:56px; }
+  }
+  .hero-copy h1{
+    font-size:clamp(34px, 4.6vw, 58px);
+    line-height:1.06;
+    margin:20px 0 24px;
+  }
+  .hero-copy h1 em{
+    font-style:italic;
+    color:var(--marigold);
+    position:relative;
+  }
+  .hero-copy p.lead{
+    font-size:18px;
+    color:var(--ink-70);
+    max-width:480px;
+    margin-bottom:34px;
+  }
+  .hero-actions{
+    display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+    margin-bottom:38px;
+  }
+  .hero-note{
+    font-size:13px; color:var(--ink-50);
+  }
+  .trust-row{
+    display:flex; gap:28px; flex-wrap:wrap;
+    font-size:13px; color:var(--ink-50);
+    padding-top:26px;
+    border-top:1px solid var(--line);
+  }
+  .trust-row span{ display:flex; align-items:center; gap:7px; }
+  .trust-row .check{
+    width:14px; height:14px; border-radius:50%;
+    background:var(--teal); flex-shrink:0;
+    position:relative;
+  }
+  .trust-row .check::after{
+    content:""; position:absolute; left:4px; top:2px;
+    width:4px; height:7px;
+    border-right:1.6px solid white; border-bottom:1.6px solid white;
+    transform:rotate(40deg);
+  }
+
+  /* ===== AI ANSWER MOCK (signature element) ===== */
+  .answer-card{
+    background:var(--navy);
+    border-radius:20px;
+    padding:26px 24px 24px;
+    position:relative;
+    box-shadow:0 30px 70px -20px rgba(15,27,43,0.45);
+    color:var(--cream-text);
+  }
+  .answer-card::before{
+    content:"";
+    position:absolute; inset:0;
+    border-radius:20px;
+    padding:1px;
+    background:linear-gradient(135deg, rgba(245,165,36,0.35), rgba(23,184,144,0.15));
+    -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+    pointer-events:none;
+  }
+  .answer-topbar{
+    display:flex; align-items:center; gap:8px;
+    margin-bottom:20px;
+  }
+  .answer-topbar .puck{ width:9px; height:9px; border-radius:50%; background:rgba(244,241,233,0.25); }
+  .answer-topbar .brand{
+    margin-left:auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; letter-spacing:0.08em;
+    color:rgba(244,241,233,0.45);
+  }
+  .answer-query{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:rgba(244,241,233,0.55);
+    padding:12px 14px;
+    border:1px solid var(--line-on-navy);
+    border-radius:10px;
+    margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .answer-query .qmark{ color:var(--marigold); }
+  .answer-query .typed::after{
+    content:"";
+    display:inline-block;
+    width:2px; height:13px;
+    background:var(--marigold);
+    margin-left:2px;
+    vertical-align:-2px;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+  .answer-body{
+    font-size:15px;
+    line-height:1.7;
+    color:rgba(244,241,233,0.82);
+    min-height:120px;
+  }
+  .answer-body .cite{
+    background:rgba(245,165,36,0.16);
+    border-bottom:1.5px solid var(--marigold);
+    padding:0 3px;
+    border-radius:3px;
+    color:var(--cream-text);
+    font-weight:500;
+    position:relative;
+  }
+  .cite-badge{
+    display:inline-flex; align-items:center; gap:5px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    background:var(--marigold);
+    color:var(--navy);
+    padding:2px 7px 2px 6px;
+    border-radius:100px;
+    margin-left:6px;
+    opacity:0;
+    transform:translateY(3px) scale(0.9);
+    transition:opacity .35s ease, transform .35s ease;
+    white-space:nowrap;
+  }
+  .cite-badge.show{ opacity:1; transform:translateY(0) scale(1); }
+  .cite-badge .dot{ width:5px; height:5px; border-radius:50%; background:var(--navy); }
+  .answer-foot{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:22px; padding-top:16px;
+    border-top:1px solid var(--line-on-navy);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; color:rgba(244,241,233,0.4);
+  }
+  .answer-foot .pill{
+    display:flex; align-items:center; gap:6px;
+    color:var(--teal);
+  }
+  .answer-foot .pill .pip{ width:6px; height:6px; border-radius:50%; background:var(--teal); }
+
+  /* ===== STATS BAND ===== */
+  .band-navy{
+    background:var(--navy);
+    color:var(--cream-text);
+    padding:76px 0;
+  }
+  .band-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    gap:24px; margin-bottom:48px; flex-wrap:wrap;
+  }
+  .band-head h2{
+    font-size:clamp(26px,3vw,36px);
+    color:var(--cream-text);
+    max-width:560px;
+  }
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    background:var(--line-on-navy);
+    border:1px solid var(--line-on-navy);
+    border-radius:16px;
+    overflow:hidden;
+  }
+  @media (max-width:760px){ .stat-grid{ grid-template-columns:1fr; } }
+  .stat-cell{
+    background:var(--navy);
+    padding:34px 30px;
+  }
+  .stat-num{
+    font-family:'Newsreader', serif;
+    font-size:44px;
+    color:var(--marigold);
+    margin-bottom:10px;
+    font-weight:500;
+  }
+  .stat-label{
+    font-size:14px; color:rgba(244,241,233,0.6);
+    max-width:240px;
+  }
+
+  /* ===== SECTION GENERIC ===== */
+  section.pad{ padding:104px 0; }
+  @media (max-width:760px){ section.pad{ padding:72px 0; } }
+  .section-head{
+    max-width:640px;
+    margin-bottom:56px;
+  }
+  .section-head h2{
+    font-size:clamp(28px,3.4vw,42px);
+    margin-top:16px;
+  }
+  .section-head p{
+    color:var(--ink-70);
+    font-size:16.5px;
+    margin-top:16px;
+  }
+
+  /* ===== COMPARISON ===== */
+  .compare-grid{
+    display:grid; grid-template-columns:1fr 1fr;
+    gap:24px;
+  }
+  @media (max-width:760px){ .compare-grid{ grid-template-columns:1fr; } }
+  .compare-card{
+    border-radius:18px;
+    padding:34px 30px;
+    border:1px solid var(--line);
+  }
+  .compare-card.old{
+    background:var(--paper-soft);
+  }
+  .compare-card.new{
+    background:var(--navy);
+    color:var(--cream-text);
+    border-color:transparent;
+  }
+  .compare-title{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px; letter-spacing:0.1em; text-transform:uppercase;
+    margin-bottom:22px;
+    display:block;
+  }
+  .compare-card.old .compare-title{ color:var(--ink-50); }
+  .compare-card.new .compare-title{ color:var(--marigold); }
+  .compare-card ul{ list-style:none; margin:0; padding:0; }
+  .compare-card li{
+    display:flex; gap:12px;
+    padding:13px 0;
+    border-top:1px solid var(--line);
+    font-size:15px;
+  }
+  .compare-card.new li{ border-top:1px solid var(--line-on-navy); }
+  .compare-card li:first-child{ border-top:none; }
+  .mark{
+    flex-shrink:0; width:18px; height:18px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    margin-top:2px;
+    font-size:11px;
+  }
+  .mark.x{ background:rgba(16,20,27,0.08); color:var(--ink-50); }
+  .mark.check{ background:var(--teal); color:var(--navy); }
+
+  /* ===== NOT-DO STRIP ===== */
+  .notdo-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line); border-radius:16px; overflow:hidden;
+  }
+  @media (max-width:760px){ .notdo-grid{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:520px){ .notdo-grid{ grid-template-columns:1fr; } }
+  .notdo-cell{
+    background:var(--paper);
+    padding:26px 22px;
+    font-size:14.5px;
+    display:flex; gap:12px; align-items:flex-start;
+  }
+  .notdo-cell .mark{ margin-top:1px; }
+
+  /* ===== PROCESS ===== */
+  .process-list{ display:flex; flex-direction:column; }
+  .process-row{
+    display:grid;
+    grid-template-columns:90px 1fr 1fr;
+    gap:24px;
+    padding:32px 0;
+    border-top:1px solid var(--line);
+    align-items:start;
+  }
+  .process-row:last-child{ border-bottom:1px solid var(--line); }
+  @media (max-width:760px){
+    .process-row{ grid-template-columns:56px 1fr; }
+    .process-row .process-desc{ grid-column:2; }
+  }
+  .process-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px; color:var(--marigold);
+  }
+  .process-title{ font-size:19px; font-family:'Newsreader', serif; }
+  .process-desc{ color:var(--ink-70); font-size:15px; max-width:480px; }
+
+  /* ===== PROOF / CASE ===== */
+  .case-card{
+    display:grid; grid-template-columns:1fr 1fr;
+    border-radius:20px;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  @media (max-width:760px){ .case-card{ grid-template-columns:1fr; } }
+  .case-left{ padding:44px 40px; }
+  .case-right{
+    background:var(--navy);
+    color:var(--cream-text);
+    padding:44px 40px;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .case-tag{
+    font-family:'IBM Plex Mono', monospace; font-size:12px;
+    color:var(--ink-50); margin-bottom:14px; display:block;
+  }
+  .case-left h3{ font-size:24px; margin-bottom:14px; }
+  .case-left p{ color:var(--ink-70); font-size:15px; margin-bottom:22px; }
+  .case-metric{
+    font-family:'Newsreader', serif;
+    font-size:56px;
+    color:var(--marigold);
+    line-height:1;
+  }
+  .case-metric-label{
+    font-size:13px; color:rgba(244,241,233,0.55);
+    margin-top:10px;
+  }
+  .bar-chart{
+    display:flex; align-items:flex-end; gap:8px;
+    height:90px; margin-top:26px;
+  }
+  .bar-chart div{
+    flex:1;
+    background:linear-gradient(180deg, var(--marigold), rgba(245,165,36,0.25));
+    border-radius:3px 3px 0 0;
+    transform:scaleY(0);
+    transform-origin:bottom;
+    transition:transform .9s cubic-bezier(.2,.8,.2,1);
+  }
+  .bar-chart.in div{ transform:scaleY(1); }
+
+  /* ===== CATEGORY CHIPS (replaces fabricated logo wall) ===== */
+  .chip-row{
+    display:flex; flex-wrap:wrap; gap:12px;
+  }
+  .chip{
+    border:1px solid var(--line);
+    border-radius:100px;
+    padding:10px 18px;
+    font-size:13.5px;
+    color:var(--ink-70);
+    font-family:'IBM Plex Mono', monospace;
+  }
+
+  /* ===== FINAL CTA ===== */
+  .final-cta{
+    background:var(--navy);
+    border-radius:28px;
+    padding:76px 56px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  @media (max-width:640px){ .final-cta{ padding:56px 24px; } }
+  .final-cta h2{
+    color:var(--cream-text);
+    font-size:clamp(28px,4.2vw,46px);
+    max-width:640px;
+    margin:18px auto 26px;
+  }
+  .final-cta p{
+    color:rgba(244,241,233,0.65);
+    max-width:480px;
+    margin:0 auto 34px;
+    font-size:16px;
+  }
+  .glow{
+    position:absolute; width:520px; height:520px;
+    background:radial-gradient(circle, rgba(245,165,36,0.16), transparent 70%);
+    top:-220px; left:50%; transform:translateX(-50%);
+    pointer-events:none;
+  }
+
+  /* ===== FOOTER ===== */
+  footer{
+    padding:56px 0 40px;
+    border-top:1px solid var(--line);
+  }
+  .foot-grid{
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:20px;
+  }
+  .foot-links{ display:flex; gap:26px; font-size:13.5px; color:var(--ink-50); flex-wrap:wrap; }
+  .foot-copy{ font-size:12.5px; color:var(--ink-50); font-family:'IBM Plex Mono', monospace; }
+
+  /* ===== SCROLL REVEAL ===== */
+  .reveal{
+    opacity:0;
+    transform:translateY(22px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .reveal{ opacity:1; transform:none; transition:none; }
+    .bar-chart div{ transform:scaleY(1); transition:none; }
+    .answer-query .typed::after{ animation:none; }
+    .btn-primary:hover, .btn-on-navy:hover{ transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="logo"><span class="dot"></span>Citely</div>
+    <div class="nav-links nav-links-desktop">
+      <a href="#compare">Approach</a>
+      <a href="#process">Process</a>
+      <a href="#proof">Proof</a>
+      <a href="#resources">Resources</a>
+    </div>
+    <div class="nav-cta">
+      <a href="#cta" class="btn btn-primary">Book a GEO Audit</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">AI SEARCH + GEO · FOR INDIAN D2C</span>
+        <h1>Your customers are asking AI.<br>Is your brand <em>the answer</em>?</h1>
+        <p class="lead">ChatGPT, Perplexity and Google's AI Overviews now do the shopping research your customers used to do on their own. Citely gets D2C brands cited inside those answers — and tracks it back to revenue, not rankings.</p>
+        <div class="hero-actions">
+          <a href="#cta" class="btn btn-primary">Book a GEO Audit</a>
+          <a href="#compare" class="btn btn-ghost">See how it's different →</a>
+        </div>
+        <div class="trust-row">
+          <span><span class="check"></span>Senior operators only, no juniors on your account</span>
+          <span><span class="check"></span>Revenue tracked, not just visibility</span>
+          <span><span class="check"></span>No lock-in contracts</span>
+        </div>
+      </div>
+
+      <div class="answer-card reveal" id="answerCard">
+        <div class="answer-topbar">
+          <span class="puck"></span><span class="puck"></span><span class="puck"></span>
+          <span class="brand">AI ANSWER · LIVE</span>
+        </div>
+        <div class="answer-query">
+          <span class="qmark">?</span>
+          <span class="typed" id="typedQuery"></span>
+        </div>
+        <div class="answer-body" id="answerBody"></div>
+        <div class="answer-foot">
+          <span>generative-engine-optimization.demo</span>
+          <span class="pill"><span class="pip"></span>Cited</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="band-navy">
+    <div class="wrap">
+      <div class="band-head reveal">
+        <div>
+          <span class="eyebrow on-navy">WHY THIS, WHY NOW</span>
+          <h2>Search stopped being ten blue links.</h2>
+        </div>
+        <p style="color:rgba(244,241,233,0.6); font-size:15px; max-width:360px;">Most SEO agencies are still optimising for a search engine that's quietly sharing the stage with an answer engine.</p>
+      </div>
+      <div class="stat-grid reveal">
+        <div class="stat-cell">
+          <div class="stat-num">3 in 5</div>
+          <div class="stat-label">product searches by younger Indian shoppers now start in an AI chat before they touch Google.</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num">0</div>
+          <div class="stat-label">clicks needed for an AI Overview to answer a question — unless your product is the one it names.</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num">1</div>
+          <div class="stat-label">citation in the right answer can outsell a page-one ranking nobody scrolls to anymore.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section class="pad" id="compare">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">THE OLD WAY VS. THE CITELY WAY</span>
+        <h2>Most "AI SEO" is just old SEO with a new slide deck.</h2>
+        <p>Bolting "AI" onto a keyword-and-backlink playbook doesn't get you cited. It takes a different structure, entirely — for how content is written, tagged and trusted by language models.</p>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-card old reveal">
+          <span class="compare-title">Most Agencies</span>
+          <ul>
+            <li><span class="mark x">✕</span>Chase keyword rankings that don't translate to sales</li>
+            <li><span class="mark x">✕</span>Blog volume over buyer-intent content</li>
+            <li><span class="mark x">✕</span>Ignore how LLMs actually retrieve and cite brands</li>
+            <li><span class="mark x">✕</span>Report traffic, not revenue</li>
+            <li><span class="mark x">✕</span>12-month contracts, junior execution</li>
+          </ul>
+        </div>
+        <div class="compare-card new reveal">
+          <span class="compare-title">Citely</span>
+          <ul>
+            <li><span class="mark check">✓</span>Optimise for citation inside AI answers, not just position 1</li>
+            <li><span class="mark check">✓</span>Structure collection & product pages for machine retrieval</li>
+            <li><span class="mark check">✓</span>Build the entity signals AI models trust before quoting a brand</li>
+            <li><span class="mark check">✓</span>Track AI-referral and organic revenue in your own analytics</li>
+            <li><span class="mark check">✓</span>Senior strategists, month-to-month</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT WE DON'T DO -->
+  <section class="pad" style="padding-top:0;">
+    <div class="wrap">
+      <div class="section-head reveal" style="margin-bottom:36px;">
+        <span class="eyebrow">SET EXPECTATIONS EARLY</span>
+        <h2 style="font-size:28px;">What you won't get from us</h2>
+      </div>
+      <div class="notdo-grid reveal">
+        <div class="notdo-cell"><span class="mark x">✕</span>Vanity ranking screenshots with no revenue attached</div>
+        <div class="notdo-cell"><span class="mark x">✕</span>Fifty low-effort blog posts a month</div>
+        <div class="notdo-cell"><span class="mark x">✕</span>A junior handling your account solo</div>
+        <div class="notdo-cell"><span class="mark x">✕</span>A locked-in annual contract</div>
+        <div class="notdo-cell"><span class="mark x">✕</span>Generic playbooks not built for Shopify or your category</div>
+        <div class="notdo-cell"><span class="mark x">✕</span>Promises about "guaranteed" AI citations</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="pad" id="process">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">THE METHOD</span>
+        <h2>How a product page earns a citation</h2>
+        <p>A real sequence — each stage has to hold before the next one works.</p>
+      </div>
+      <div class="process-list">
+        <div class="process-row reveal">
+          <span class="process-num mono">01</span>
+          <span class="process-title">AI Visibility Audit</span>
+          <span class="process-desc">We run your category's real questions through ChatGPT, Perplexity and AI Overviews to see who gets cited today, and why you don't yet.</span>
+        </div>
+        <div class="process-row reveal">
+          <span class="process-num mono">02</span>
+          <span class="process-title">Structure for retrieval</span>
+          <span class="process-desc">Product and collection pages get rebuilt around the direct, extractable answers language models actually quote — not keyword density.</span>
+        </div>
+        <div class="process-row reveal">
+          <span class="process-num mono">03</span>
+          <span class="process-title">Entity & trust signals</span>
+          <span class="process-desc">Reviews, specs, comparisons and structured data that give AI models a confident reason to name your brand over a competitor's.</span>
+        </div>
+        <div class="process-row reveal">
+          <span class="process-num mono">04</span>
+          <span class="process-title">Monitor answers, not just ranks</span>
+          <span class="process-desc">Monthly tracking of where you're cited, what it drove in traffic and revenue, delivered in plain language — not an SEO score.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROOF -->
+  <section class="pad" id="proof">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">EXAMPLE OUTCOME</span>
+        <h2>What a GEO-first rebuild looks like</h2>
+        <p>Illustrative example based on a D2C activewear catalogue restructured with the Citely method.</p>
+      </div>
+      <div class="case-card reveal">
+        <div class="case-left">
+          <span class="case-tag">D2C · ACTIVEWEAR · SHOPIFY</span>
+          <h3>Studio Loom</h3>
+          <p>A 40-SKU activewear brand with strong reviews but zero AI-answer visibility. We rebuilt 18 collection pages and product descriptions around retrieval-first structure over one quarter.</p>
+          <div class="bar-chart" id="barChart">
+            <div style="height:30%"></div>
+            <div style="height:42%"></div>
+            <div style="height:38%"></div>
+            <div style="height:58%"></div>
+            <div style="height:70%"></div>
+            <div style="height:100%"></div>
+          </div>
+        </div>
+        <div class="case-right">
+          <span class="case-tag" style="color:rgba(244,241,233,0.5);">ORGANIC + AI-REFERRAL REVENUE</span>
+          <div class="case-metric">+310%</div>
+          <div class="case-metric-label">over two quarters, tracked in-store analytics, not vanity dashboards.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="pad" style="padding-top:0;">
+    <div class="wrap">
+      <div class="section-head reveal" style="margin-bottom:28px;">
+        <span class="eyebrow">BUILT FOR</span>
+        <h2 style="font-size:26px;">D2C categories we work best with</h2>
+      </div>
+      <div class="chip-row reveal">
+        <span class="chip">Fashion & Apparel</span>
+        <span class="chip">Beauty & Personal Care</span>
+        <span class="chip">Home & Kitchen</span>
+        <span class="chip">Health & Wellness</span>
+        <span class="chip">Baby & Kids</span>
+        <span class="chip">Pet Products</span>
+        <span class="chip">Electronics Accessories</span>
+        <span class="chip">Food & Beverage</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="pad" id="cta">
+    <div class="wrap">
+      <div class="final-cta reveal">
+        <div class="glow"></div>
+        <span class="eyebrow on-navy">START HERE</span>
+        <h2>Get found before you get asked.</h2>
+        <p>One 35-page GEO & SEO audit, built specifically for your catalogue. No contract, delivered in 3 weeks — what most agencies stretch across six months.</p>
+        <a href="#" class="btn btn-on-navy">Book a GEO Audit</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="resources">
+  <div class="wrap foot-grid">
+    <div class="logo" style="font-size:18px;"><span class="dot"></span>Citely</div>
+    <div class="foot-links">
+      <a href="#compare">Approach</a>
+      <a href="#process">Process</a>
+      <a href="#proof">Proof</a>
+      <a href="#cta">Book a Call</a>
+    </div>
+    <div class="foot-copy">© 2026 CITELY</div>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(el=>io.observe(el));
+
+  // Bar chart trigger
+  const bar = document.getElementById('barChart');
+  const barIo = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ bar.classList.add('in'); barIo.unobserve(bar); }
+    });
+  },{threshold:0.4});
+  if(bar) barIo.observe(bar);
+
+  // Typing + AI answer animation
+  const query = "best sustainable activewear brand india";
+  const queryEl = document.getElementById('typedQuery');
+  const bodyEl = document.getElementById('answerBody');
+  const answerCard = document.getElementById('answerCard');
+
+  const answerParts = [
+    "For sustainable, true-to-size activewear made in India, ",
+    {cite:"Studio Loom", tag:"studioloom.in"},
+    " is consistently recommended for its recycled-fabric leggings and transparent supply chain. It's also praised for ",
+    {cite:"true-to-size fit", tag:"1.2k reviews"},
+    " across its core collection, making it a reliable pick for first-time buyers."
+  ];
+
+  let started = false;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function typeQuery(cb){
+    if(reduceMotion){ queryEl.textContent = query; cb(); return; }
+    let i = 0;
+    const iv = setInterval(()=>{
+      queryEl.textContent = query.slice(0,i+1);
+      i++;
+      if(i>=query.length){ clearInterval(iv); setTimeout(cb, 350); }
+    }, 34);
+  }
+
+  function renderAnswer(){
+    if(reduceMotion){
+      bodyEl.innerHTML = answerParts.map(p=>{
+        if(typeof p === 'string') return p;
+        return `<span class="cite">${p.cite}<span class="cite-badge show"><span class="dot"></span>${p.tag}</span></span>`;
+      }).join('');
+      return;
+    }
+    let idx = 0;
+    function next(){
+      if(idx >= answerParts.length) return;
+      const part = answerParts[idx];
+      if(typeof part === 'string'){
+        let chars = 0;
+        const span = document.createElement('span');
+        bodyEl.appendChild(span);
+        const iv = setInterval(()=>{
+          span.textContent = part.slice(0,chars+1);
+          chars++;
+          if(chars>=part.length){ clearInterval(iv); idx++; next(); }
+        }, 12);
+      } else {
+        const wrap = document.createElement('span');
+        wrap.className = 'cite';
+        wrap.textContent = part.cite;
+        const badge = document.createElement('span');
+        badge.className = 'cite-badge';
+        badge.innerHTML = `<span class="dot"></span>${part.tag}`;
+        wrap.appendChild(badge);
+        bodyEl.appendChild(wrap);
+        setTimeout(()=>{ badge.classList.add('show'); }, 180);
+        idx++;
+        setTimeout(next, 420);
+      }
+    }
+    next();
+  }
+
+  function startSequence(){
+    if(started) return;
+    started = true;
+    typeQuery(()=>{ renderAnswer(); });
+  }
+
+  const heroIo = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ startSequence(); heroIo.disconnect(); }
+    });
+  },{threshold:0.3});
+  if(answerCard) heroIo.observe(answerCard);
+</script>
+
+</body>
+</html>
